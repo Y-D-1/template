@@ -27,15 +27,22 @@
 \SetWatermarkText{YD1}
 \SetWatermarkLightness{0.975}
 \SetWatermarkScale{1}
-%下面一整块是校徽的绘制，因为我想方便一点就直接放在cls里面了，删掉换你的校徽就行
+% Resolve the artwork from either the template archive or the course source tree.
+\makeatletter
+\edef\yd@classdir{\@currpath}
 \newcommand{\ydbadgecontent}{%
-\IfFileExists{shared-assets/badge.pdf}{\includegraphics[height=10mm]{shared-assets/badge.pdf}}{%
-\IfFileExists{../shared-assets/badge.pdf}{\includegraphics[height=10mm]{../shared-assets/badge.pdf}}{%
-\IfFileExists{../../shared-assets/badge.pdf}{\includegraphics[height=10mm]{../../shared-assets/badge.pdf}}{%
-\IfFileExists{../../../shared-assets/badge.pdf}{\includegraphics[height=10mm]{../../../shared-assets/badge.pdf}}{%
-\rule{0pt}{10mm}%
-}}}}%
+  \begingroup
+  \graphicspath{{\yd@classdir shared-assets/}{\yd@classdir}{shared-assets/}{../shared-assets/}{../../shared-assets/}{../../../shared-assets/}}%
+  \let\input@path\Ginput@path
+  \IfFileExists{badge-ecnu.pdf}
+    {\includegraphics[height=10mm]{badge-ecnu.pdf}}
+    {\IfFileExists{badge.pdf}
+       {\includegraphics[height=10mm]{badge.pdf}}
+       {\ClassWarningNoLine{ECNU-notes}{Header artwork badge-ecnu.pdf not found}%
+        \rule{0pt}{10mm}}}%
+  \endgroup
 }
+\makeatother
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % CORE PACKAGES
@@ -47,6 +54,13 @@
 
 % Language and document structure
 \usepackage{ctex}
+% Match the punctuation in the online notes when writing or pasting CJK text.
+\usepackage{newunicodechar}
+\newunicodechar{^^^^3002}{.}
+\newunicodechar{^^^^ff0e}{.}
+\newunicodechar{^^^^ff61}{.}
+\newunicodechar{^^^^fe12}{.}
+\newunicodechar{^^^^fe52}{.}
 \usepackage{titlesec}
 \usepackage{mathrsfs}
 \usepackage{rotating}
@@ -76,6 +90,9 @@
 % Links, boxes, and utility packages
 \usepackage{bookmark}
 \usepackage{hyperref,theoremref}
+\pdfstringdefDisableCommands{%
+  \def^^^^3002{.}\def^^^^ff0e{.}\def^^^^ff61{.}\def^^^^fe12{.}\def^^^^fe52{.}%
+}
 \usepackage[most,many,breakable]{tcolorbox}
 \usepackage{xcolor}
 \usepackage{varwidth}
@@ -369,7 +386,7 @@
 \newsavebox{\ydbadgebox}
 % Cache the badge drawing once to keep header rendering lightweight.
 \AtBeginDocument{\sbox{\ydbadgebox}{\ydbadgecontent}}
-\fancyhead[L]{\begin{minipage}[c]{0.1\textwidth}\usebox{\ydbadgebox}\end{minipage}}
+\fancyhead[L]{\begin{minipage}[c]{\wd\ydbadgebox}\usebox{\ydbadgebox}\end{minipage}}
 \fancyhead[C]{\chaptername\ \thechapter}
 \fancyhead[R]{-\ \thepage\ -}
 \fancyfoot[L]{\color{accentPrimary}{\url{https://y-d-1.github.io}}}
